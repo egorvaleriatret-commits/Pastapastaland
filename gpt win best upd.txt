@@ -1,0 +1,201 @@
+local replicatedStorage = game:GetService("ReplicatedStorage")
+local players = game:GetService("Players")
+local sharedEngine = replicatedStorage.SharedEngine
+local v1 = next
+local v2, v3 = sharedEngine:GetChildren()
+local v4, v5
+
+for _, v6 in v1, v2, v3 do
+  if v6:IsA("ModuleScript") then
+    local v7 = require(v6)
+    if typeof(v7) == "table" then
+      if rawget(v7, "ListConfigFiles") then v4 = v7 end
+      if v7.SendLoadConfig then v5 = v7 end
+      if v4 and v5 then break end
+    end
+  end
+end
+
+if not v4 or not v5 then return end
+
+local v10 = menu.new_tab("gpt.win", "rbxassetid://10734975692")
+
+-- ==================== МЕНЮ (ВСЁ GPT.WIN) ====================
+local sec_main = v10:new_section("Main Features", "Left")
+local sec_visuals = v10:new_section("Visuals", "Right")
+local sec_rs = v10:new_section("Resolver & Tuning", "Left")
+local sec_def = v10:new_section("Defensive", "Right")
+local sec_x = v10:new_section("Exploits & FakeLag", "Left")
+local sec_extra = v10:new_section("Extra", "Right")
+
+local C = {}
+local function reg(k, h)
+    if C[k] ~= nil then pcall(function() h:set(C[k]) end) else C[k] = h:get() end
+    h:set_callback(function() C[k] = h:get() end)
+    return h
+end
+
+-- Основные фишки
+reg("godmode", sec_main:new_toggle("ANTI-RESOLVER GODMODE", false))
+reg("unhittable", sec_main:new_toggle("Unhittable Mode", false))
+reg("spin_exploit", sec_main:new_toggle("Spin Desync Exploit", false))
+reg("ns_on", sec_main:new_toggle("True No-Spread", true))
+reg("auto_stop", sec_main:new_toggle("Auto-Stop", true))
+reg("wallbang_on", sec_main:new_toggle("Wallbang (MinDmg Bind)", false))
+reg("wallbang_key", sec_main:new_keybind("Wallbang Key", "Hold", "E"))
+reg("wallbang_dmg", sec_main:new_slider("Wallbang Damage", 0, 100, 25, 0, " HP"))
+reg("chat_on", sec_main:new_toggle("Enable Trash Talk", true))
+
+-- Визуалы (бывшие Divine)
+sec_visuals:new_toggle("Indicator", false)
+sec_visuals:new_toggle("Resolver Info", false)
+sec_visuals:new_toggle("Visuals (Daered)", false)
+sec_visuals:new_toggle("Shot Logs", true)
+sec_visuals:new_toggle("Holo Panel", false)
+sec_visuals:new_toggle("China Hat", false)
+sec_visuals:new_toggle("Sombrero", false)
+sec_visuals:new_colorpicker("Holo Accent", Color3.new(1,1,1))
+sec_visuals:new_slider("Holo Offset", -60, 260, 110, 0, "px")
+
+-- Резольвер (бывший Divine)
+reg("spin_solver", sec_rs:new_toggle("Spin Solver", true))
+reg("spin_lead", sec_rs:new_slider("Spin Lead", 0, 250, 0, 1, " ms"))
+reg("baim_hp", sec_rs:new_slider("Body Aim below HP", 0, 100, 0, 1, " hp"))
+reg("probe", sec_rs:new_toggle("Detect Roll / Fake Pitch", true))
+reg("lean_baim", sec_rs:new_toggle("Safe aim on heavy lean", true))
+reg("rs_mode", sec_rs:new_combobox("Correction Mode", { "Default", "Aggressive", "Experimental" }, "Default"))
+reg("rs_baim", sec_rs:new_slider("BAIM Miss Threshold", 1, 5, 2, 1, " misses"))
+reg("rs_safe", sec_rs:new_slider("Safe Point Miss Threshold", 1, 5, 3, 1, " misses"))
+reg("tune_def_off", sec_rs:new_slider("Default Offset", 0, 86, 58, 1, "°"))
+reg("tune_agg_off", sec_rs:new_slider("Aggressive Offset", 0, 86, 86, 1, "°"))
+reg("tune_exp_off", sec_rs:new_slider("Experimental Offset", 0, 86, 72, 1, "°"))
+reg("learn_inf", sec_rs:new_slider("Learning Influence", 0, 100, 55, 1, "%"))
+reg("anim_inf", sec_rs:new_slider("Animstate Influence", 0, 100, 65, 1, "%"))
+
+-- Дефенсив (бывший Divine)
+sec_def:new_combobox("Defensive Handling", { "Latch + body aim", "Body aim only", "Off" }, "Latch + body aim")
+sec_def:new_combobox("Defensive Pitch Fix", { "Auto", "Last normal", "Zero", "Off" }, "Auto")
+sec_def:new_toggle("Defensive Safe Point", true)
+sec_def:new_toggle("Flick Filter", true)
+
+-- Эксплоиты и Фейклаг (бывший Divine)
+reg("fl_on", sec_x:new_toggle("Enable Fake Lag", false))
+reg("fl_type", sec_x:new_combobox("Fake Lag Type", { "Dynamic", "Maximum", "Fluctuate", "Random", "BLC" }, "Dynamic"))
+reg("fl_min", sec_x:new_slider("Min Limit", 0, 14, 2, 1, " ticks"))
+reg("fl_max", sec_x:new_slider("Limit", 0, 14, 14, 1, " ticks"))
+reg("fl_var", sec_x:new_slider("Variability", 0, 100, 10, 1, "%"))
+reg("fl_blc_speed", sec_x:new_slider("BLC Speed", 1, 10, 5, 1, ""))
+reg("fl_idealtick", sec_x:new_toggle("IdealTick Helper", false))
+reg("fl_freestand", sec_x:new_toggle("Freestanding", false))
+reg("fl_antibrute", sec_x:new_toggle("Anti-bruteforce On-shot", false))
+reg("fl_peek_key", sec_x:new_keybind("Peek Key", "Hold", "V"))
+
+-- Extra
+reg("model_pitch_land", sec_extra:new_toggle("Pitch Zero on Land", false))
+reg("model_custom_pitch", sec_extra:new_toggle("Custom Pitch", false))
+reg("model_pitch_val", sec_extra:new_slider("Pitch Angle", -89, 89, 60, 0, "°"))
+reg("model_arm", sec_extra:new_slider("Arm Tilt", 0, 150, 100, 0, "%"))
+reg("model_torso", sec_extra:new_slider("Torso Straighten", 0, 150, 40, 0, "%"))
+reg("ct_on", sec_extra:new_toggle("Enable Clantag", false))
+reg("ct_style", sec_extra:new_combobox("Clantag Style", { "gpt win", "gpt.win", "GPT" }, "gpt win"))
+reg("ct_speed", sec_extra:new_slider("Clantag Speed", 300, 1200, 650, 0, " ms"))
+
+-- ==================== ЛОГИКА ====================
+local TrashTalk = { messages = { "gpt win on top", "get good", "ez", "sit down" } }
+local function trash_say()
+    local msg = TrashTalk.messages[math.random(1, #TrashTalk.messages)]
+    pcall(function() if chat and chat.say then chat.say(msg) end end)
+end
+
+local walk_speed_orig = 21
+local is_stopping = false
+
+local function apply_gpt_features()
+    local lp = entity.get_local_player()
+    if not lp then return end
+    
+    -- NO SPREAD
+    if C.ns_on then
+        pcall(rage.override_hitchance, 1)
+        pcall(rage.override_hitbox_hitchance, "head", 1)
+        if weapon and weapon.get_spread then
+            local ok, sp = pcall(weapon.get_spread)
+            if ok and type(sp) == "number" and sp > 0 then pcall(function() weapon.spread = 0 end) end
+        end
+    end
+
+    -- AUTO STOP
+    if C.auto_stop then
+        local target = rage.get_target()
+        local should_stop = false
+        if target then
+            if (target.hitchance or 100) < 60 then should_stop = true end
+        end
+        if should_stop then
+            if lp.Character then
+                local hum = lp.Character:FindFirstChildOfClass("Humanoid")
+                if hum and hum.Health > 0 then
+                    if not is_stopping then walk_speed_orig = hum.WalkSpeed; is_stopping = true end
+                    hum.WalkSpeed = 0
+                end
+            end
+        else
+            if is_stopping and lp.Character then
+                local hum = lp.Character:FindFirstChildOfClass("Humanoid")
+                if hum then hum.WalkSpeed = walk_speed_orig end
+                is_stopping = false
+            end
+        end
+    end
+
+    -- WALLBANG
+    if C.wallbang_on and input.is_key_down(C.wallbang_key) then
+        pcall(rage.override_min_damage, C.wallbang_dmg)
+        pcall(rage.override_hitchance, 1)
+        pcall(rage.override_force_safe_point, false)
+        pcall(rage.override_force_baim, false)
+        pcall(rage.set_hitbox_config, "head", { min_damage = C.wallbang_dmg, hitchance = 1, multipoint = false })
+    end
+
+    -- GODMODE / UNHITTABLE / SPIN
+    if C.godmode then
+        local pitch_rand = ({-89, 89, 0, -45, 45})[math.random(1, 5)]
+        pcall(aa.override_pitch, pitch_rand)
+        local ds_mag = math.random(45, 86)
+        local inv_rand = math.random(1, 2) == 1
+        pcall(aa.override_body_yaw, true)
+        pcall(aa.override_inverter, inv_rand)
+        pcall(aa.override_desync_limits, ds_mag, ds_mag)
+        if globals.tickcount() % 3 == 0 then
+            pcall(aa.override_fake_lag, true)
+            pcall(aa.override_fake_lag_limit, 14)
+            pcall(aa.force_teleport)
+            pcall(aa.unchoke)
+        end
+        pcall(aa.override_yaw, math.random(-180, 180), "camera")
+        pcall(aa.override_yaw_offset, math.random(-180, 180))
+        pcall(aa.override_yaw_modifier, (math.random(1,2) == 1) and "Spin" or "Random")
+    elseif C.unhittable then
+        local ds = 86
+        local rng_side = (math.random(1, 100) > 50)
+        pcall(aa.override_pitch, "Down")
+        pcall(aa.override_fake_pitch, "Up")
+        pcall(aa.override_fake_pitch_angle, math.random(-20, 20))
+        pcall(aa.override_desync, rng_side and ds or -ds, rng_side and -ds or ds)
+        pcall(aa.override_inverter, rng_side)
+        pcall(aa.override_yaw_offset, math.random(-180, 180))
+        pcall(aa.override_yaw_modifier, (math.random(1,2) == 1) and "Spin" or "Random")
+    end
+end
+
+events.on_tick(function()
+    apply_gpt_features()
+end)
+
+client.set_event_callback("aim_hit", function(e)
+    if e and e.target and e.health_remaining and e.health_remaining <= 0 then
+        if C.chat_on then trash_say() end
+    end
+end)
+
+print("[gpt.win] Loaded successfully.")
